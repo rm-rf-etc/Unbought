@@ -1,0 +1,64 @@
+name: unbought-tdd-pipeline
+description: |
+  TDD pipeline for Unbought P0 backend.
+  Reads spec from openspec/changes/unbought-p0-backend/specs/<capability>/spec.md,
+  writes failing tests first (own commit), implements to pass, creates PR,
+  waits for CodeRabbit + review agents, then hands off to review handler.
+
+  Usage: archon workflow run unbought-tdd-pipeline --branch <branch-name> "<capability>"
+  Example: archon workflow run unbought-tdd-pipeline --branch feat/user-auth "user-auth"
+
+use_when:
+  - "implement spec"
+  - "tdd pipeline"
+  - "unbought pipeline"
+  - "run tdd for"
+
+nodes:
+  - id: read-spec
+    command: unbought-read-spec
+    depends_on: []
+
+  - id: write-plan
+    command: unbought-write-plan
+    depends_on: [read-spec]
+
+  - id: write-failing-tests
+    command: unbought-write-failing-tests
+    depends_on: [write-plan]
+
+  - id: commit-tests
+    command: unbought-commit-tests
+    depends_on: [write-failing-tests]
+
+  - id: implement
+    command: unbought-implement
+    depends_on: [commit-tests]
+    retry:
+      max_attempts: 2
+      delay_ms: 5000
+      on_error: transient
+
+  - id: validate-tests
+    loop:
+      max_iterations: 5
+      prompt: |
+        You are validating the implementation for the Unbought P0 backend.
+
+        Context from previous steps is in the conversation history.
+
+        Run the test suite with: cd /home/gem/projects/Unbought && mix test --cover 2>&1
+
+        If tests pass and coverage is >= 80%, respond with exactly: IMPLEMENTATION_COMPLETE
+        If tests fail, fix the failing tests and try again.
+        Do NOT modify test expectations — fix the implementation code only.
+      until: "IMPLEMENTATION_COMPLETE"
+    depends_on: [implement]
+
+  - id: commit-implementation
+    command: unbought-commit-impl
+    depends_on: [validate-tests]
+
+  - id: create-pr
+    command: unbought-create-pr
+    depends_on: [commit-implementation]

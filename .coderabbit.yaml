@@ -1,0 +1,28 @@
+language: elixir
+framework: phoenix
+
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    base_branches:
+      - main
+  path_filters:
+    - "!openspec/**"
+    - "!plans/**"
+    - "!.archon/**"
+
+tools:
+  languagetool:
+    enabled: false
+
+knowledge_base:
+  opt_out: true
+
+chat:
+  auto_reply: false

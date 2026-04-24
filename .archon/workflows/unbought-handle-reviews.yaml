@@ -1,0 +1,49 @@
+name: unbought-handle-reviews
+description: |
+  Handles code review feedback on Unbought PRs.
+  Fetches review comments from CodeRabbit and GitHub review agents,
+  applies fixes, runs tests, pushes updates, and responds to comments.
+
+  Usage: archon workflow run unbought-handle-reviews --branch <branch-name> "<pr-number>"
+  Example: archon workflow run unbought-handle-reviews --branch feat/user-auth "42"
+
+use_when:
+  - "handle reviews"
+  - "fix review comments"
+  - "address review feedback"
+  - "review handler"
+
+nodes:
+  - id: fetch-reviews
+    command: unbought-fetch-reviews
+    depends_on: []
+
+  - id: apply-fixes
+    loop:
+      max_iterations: 8
+      prompt: |
+        You are handling code review feedback for an Unbought PR.
+
+        The review comments have been fetched in the previous step.
+        They are in the conversation history above.
+
+        For each unresolved review comment:
+        1. Read the comment carefully — understand the concern
+        2. Apply the fix to the relevant code
+        3. Do NOT weaken tests or change test expectations to silence reviewers
+        4. Run `mix test` to verify nothing broke
+        5. Reply to the comment on GitHub explaining what was changed
+
+        After handling all comments:
+        - Run `mix test --cover` to confirm full suite passes
+        - Stage and commit fixes: `git add -A && git commit -m "fix: address review feedback"`
+        - Push: `github-push`
+
+        When all comments are addressed and tests pass, respond with: REVIEWS_HANDLED
+        If there are comments you disagree with, respond to them on GitHub with your reasoning but still respond REVIEWS_HANDLED.
+      until: "REVIEWS_HANDLED"
+    depends_on: [fetch-reviews]
+
+  - id: final-validate
+    command: unbought-final-validate
+    depends_on: [apply-fixes]
