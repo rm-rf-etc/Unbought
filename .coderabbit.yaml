@@ -15,7 +15,6 @@ reviews:
   path_filters:
     - "!openspec/**"
     - "!plans/**"
-    - "!.archon/**"
 
 tools:
   languagetool:

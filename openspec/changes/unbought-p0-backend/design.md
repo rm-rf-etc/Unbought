@@ -1,6 +1,6 @@
 ## Context
 
-Greenfield Elixir/Phoenix backend for Unbought — a cooperative microblogging platform. P0 scope: prove platform functions and validate $1/month paid-tier conversion. No frontend; JSON API only. Implementation via Archon orchestration with TDD, full Mox coverage, smallest incremental units, dedicated plan file per unit.
+Greenfield Elixir/Phoenix backend for Unbought — a cooperative microblogging platform. P0 scope: prove platform functions and validate $1/month paid-tier conversion. No frontend; JSON API only. TDD with full Mox coverage, smallest incremental units, dedicated plan file per unit.
 
 ## Goals / Non-Goals
 
@@ -71,7 +71,7 @@ Define behaviours for: `Unbought.Stripe.Client`, `Unbought.Redis.Client`, `Unbou
 
 ### 9. Plan files under `plans/`
 
-Each implementation unit (e.g., `user-auth`, `tweet-compose`, `timeline-fanout`) gets `plans/<unit>.md` before implementation begins. Plan file: context, acceptance criteria, test cases to write first, implementation steps, rollback notes. Archon reads plan file before generating code.
+Each implementation unit (e.g., `user-auth`, `tweet-compose`, `timeline-fanout`) gets `plans/<unit>.md` before implementation begins. Plan file: context, acceptance criteria, test cases to write first, implementation steps, rollback notes. The agent reads the plan file before generating code.
 
 ### 10. Input validation limits
 
@@ -119,4 +119,4 @@ Rollback: redeploy previous release; Ecto migration `down` functions included fo
 
 - Stripe plan: monthly subscription only, or also annual? (default: monthly for P0)
 - Password reset flow (email): in scope for P0 or post-launch? (recommend: post-launch; P0 = change password only when authenticated)
-- `plans/` directory: part of this repo or separate Archon workspace? (default: same repo, `plans/` at root)
+- `plans/` directory: part of this repo or separate workspace? (default: same repo, `plans/` at root)
