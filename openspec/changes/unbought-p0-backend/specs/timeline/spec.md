@@ -21,7 +21,7 @@ The system SHALL return an authenticated user's home timeline: reverse-chronolog
 
 #### Scenario: Deleted tweet removed from timeline
 - **WHEN** a tweet is soft-deleted
-- **THEN** the TimelineFanoutWorker removes the tweet ID from all follower Redis sorted sets
+- **THEN** the timeline cleanup job removes the tweet ID from all follower Redis sorted sets
 
 ### Requirement: User timeline
 The system SHALL return a reverse-chronological feed of tweets and retweets by a specific user, accessible without authentication.

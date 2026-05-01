@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: User registration
-The system SHALL allow a new user to register with a unique username, unique email, and password. Username: 1–15 characters, alphanumeric and underscores only. Email: max 254 characters, must match standard email format (per RFC 5321). Password: 8–128 characters. Password SHALL be hashed with Bcrypt (cost ≥12). On success the system SHALL return a JWT access token and set an httpOnly refresh token cookie.
+The system SHALL allow a new user to register with a unique username, unique email, and password. Username: 1–15 characters, alphanumeric and underscores only. Email: max 254 characters, must match standard email format (per RFC 5321). Email SHALL be normalized to lowercase before validation and storage. Password: 8–128 characters. Password SHALL be hashed with Bcrypt (cost ≥12). On success the system SHALL return a JWT access token and set an httpOnly refresh token cookie.
 
 #### Scenario: Successful registration
 - **WHEN** a client sends POST /api/v1/auth/register with valid username, email, and password

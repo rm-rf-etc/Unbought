@@ -4,9 +4,9 @@ Build the Unbought P0 backend: a cooperative microblogging API that proves the p
 
 ## What Changes
 
-- New Elixir/Phoenix umbrella application: `apps/api` (HTTP + WebSocket) and `apps/workers` (Oban jobs)
+- New Elixir/Phoenix umbrella application: `apps/api` (HTTP + WebSocket), `apps/core` (schemas + domain contexts), and `apps/workers` (Oban jobs)
 - PostgreSQL primary datastore via Ecto
-- Redis for timeline sorted-set cache and trending hashtag TTL cache only
+- Redis for timeline sorted-set cache only (reserved for future use: trending/hashtag TTL cache)
 - Oban (Postgres-backed) for background jobs — no BullMQ, no separate Redis job queue
 - Phoenix Channels for authenticated WebSocket connections (real-time notifications)
 - Configurable rate limiting via ETS + DB-backed control knobs (no Redis counters)

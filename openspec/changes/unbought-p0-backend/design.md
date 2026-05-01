@@ -23,9 +23,9 @@ Greenfield Elixir/Phoenix backend for Unbought — a cooperative microblogging p
 
 ## Decisions
 
-### 1. Elixir umbrella app: `apps/api` + `apps/workers`
+### 1. Elixir umbrella app: `apps/api` + `apps/core` + `apps/workers`
 
-`apps/api` — Phoenix (HTTP + Channels). `apps/workers` — Oban job definitions and handlers. Shared context modules in `apps/core` (schemas, Ecto repos, domain logic). Clean boundary: HTTP layer calls context functions; contexts call workers; workers are ignorant of HTTP.
+`apps/api` — Phoenix (HTTP + Channels). `apps/workers` — Oban job definitions and handlers. `apps/core` — schemas, Ecto repos, domain logic. Clean boundary: HTTP layer calls context functions and enqueues jobs; workers are ignorant of HTTP. Dependencies: `apps/api` → `apps/core` (contexts), `apps/api` → `apps/workers` (job enqueue), `apps/workers` → `apps/core` (schemas). No circular dependency.
 
 *Alternative*: Single Phoenix app — simpler initially but harder to extract workers later; umbrella makes the boundary explicit from day one.
 

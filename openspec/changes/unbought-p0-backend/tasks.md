@@ -15,18 +15,18 @@
 ## 2. Database Schema & Migrations
 
 - [ ] 2.1 Write plan file: `plans/02-schema.md` (all tables, indexes, constraints)
-- [ ] 2.2 Migration: `users` (id, username, email, password_hash, display_name, bio, location, website, plan, stripe_customer_id, stripe_subscription_id, follower_count, following_count, tweet_count, unread_notification_count, followers_visible, inserted_at)
+- [ ] 2.2 Migration: `users` (id, username, email, password_hash, display_name, bio, location, website, plan varchar(10) default 'free', stripe_customer_id, stripe_subscription_id, follower_count default 0, following_count default 0, tweet_count default 0, unread_notification_count default 0, followers_visible boolean default false, inserted_at)
 - [ ] 2.3 Migration: `refresh_tokens` (id, user_id, token_hash, expires_at, revoked_at, inserted_at)
-- [ ] 2.4 Migration: `tweets` (id, author_id, text, reply_to_id, retweet_of_id, like_count, retweet_count, reply_count, deleted_at, inserted_at)
+- [ ] 2.4 Migration: `tweets` (id, author_id, text varchar(280), reply_to_id, retweet_of_id, like_count, retweet_count, reply_count, deleted_at, inserted_at)
 - [ ] 2.5 Migration: `follows` (follower_id, followee_id, inserted_at) — unique(follower_id, followee_id)
 - [ ] 2.6 Migration: `likes` (user_id, tweet_id, inserted_at) — unique(user_id, tweet_id)
-- [ ] 2.7 Migration: `retweets` (user_id, tweet_id, inserted_at) — unique(user_id, tweet_id)
+- [ ] 2.7 Migration: `retweets` (user_id, original_tweet_id, inserted_at) — unique(user_id, original_tweet_id), FK to tweets(id). References the ORIGINAL tweet being retweeted.
 - [ ] 2.8 Migration: `notifications` (id, recipient_id, actor_id, type, tweet_id, read_at, inserted_at)
 - [ ] 2.9 Migration: `daily_action_counts` (user_id, action, date, count) — unique(user_id, action, date)
 - [ ] 2.10 Migration: `rate_limit_config` (action, plan, daily_limit) — unique(action, plan)
 - [ ] 2.11 Migration: `oban_jobs` (standard Oban migration)
 - [ ] 2.12 Seed `rate_limit_config`: post/free=5, post/paid=50, reply/free=100, reply/paid=1000
-- [ ] 2.13 Add indexes: follows(followee_id), likes(tweet_id), notifications(recipient_id, read_at), tweets(author_id, inserted_at), tweets(reply_to_id)
+- [ ] 2.13 Add indexes: users(username) unique, users(email) unique, follows(followee_id), likes(tweet_id), notifications(recipient_id, read_at), tweets(author_id, inserted_at), tweets(reply_to_id), unique(author_id, retweet_of_id) WHERE retweet_of_id IS NOT NULL
 
 ## 3. Core Schemas & Changesets
 
@@ -99,11 +99,13 @@
 - [ ] 9.4 `Core.Tweets.delete_tweet/2` — verify authorship, set deleted_at, enqueue timeline cleanup job to remove tweet ID from follower Redis sorted sets
 - [ ] 9.5 `Core.Tweets.get_tweet/2` — fetch non-deleted tweet with counts + viewer like state
 - [ ] 9.6 `Core.Tweets.retweet/2` — insert retweet record, increment count, enqueue notification
-- [ ] 9.7 `Core.Tweets.undo_retweet/2` — delete retweet, decrement count
-- [ ] 9.8 Router: tweets CRUD + retweet endpoints
-- [ ] 9.9 `ApiWeb.TweetController`
-- [ ] 9.10 Apply `RateLimit` plug (post action) to compose endpoint; (reply action) to reply endpoint
-- [ ] 9.11 Tests: all scenarios from tweets spec, Mox for Redis client, Oban test mode
+- [ ] 9.7 `Core.Tweets.undo_retweet/2` — delete retweet record, decrement count, enqueue timeline cleanup job to remove retweet tweet ID from follower Redis sorted sets
+- [ ] 9.8 `Core.Tweets.extract_mentions/1` — parse @username references from tweet text, return list of matching user IDs
+- [ ] 9.9 Integrate mention extraction into tweet compose flow — generate one mention notification per mentioned user (exclude author)
+- [ ] 9.10 Router: tweets CRUD + retweet endpoints
+- [ ] 9.11 `ApiWeb.TweetController`
+- [ ] 9.12 Apply `RateLimit` plug (post action) to compose endpoint; (reply action) to reply endpoint
+- [ ] 9.13 Tests: all scenarios from tweets spec, Mox for Redis client, Oban test mode
 
 ## 10. Likes Context & API
 
