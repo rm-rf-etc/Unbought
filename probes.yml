@@ -1,0 +1,7 @@
+sql:
+  path: "./data/test.db"
+  reset_on_start: true
+http:
+  client:
+    base_url: "http://localhost:3001"
+    timeout_ms: 5000
