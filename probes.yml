@@ -3,5 +3,10 @@ sql:
   reset_on_start: true
 http:
   client:
-    base_url: "http://localhost:3001"
+    base_url: "http://localhost:4000"
     timeout_ms: 5000
+tcp:
+  - name: redis
+    port: 16379
+    handshake: redis
+    idle_timeout_ms: 10000
