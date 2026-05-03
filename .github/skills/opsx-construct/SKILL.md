@@ -199,8 +199,10 @@ Ask each configuration question separately via `question` tool:
 **Question 1 — Max architecture deliberation cycles:**
 
 > "Max architecture deliberation cycles: **6** (default).
-> Each cycle = all architecture reviewers review once. More cycles = deeper consensus
-> on architectural directives but takes longer. Change or accept."
+> Each cycle = all architecture reviewers review once. Cycles repeat until every
+> reviewer agrees on all feedback with no new feedback added (consensus). If max
+> reached without consensus, directives proceed without it — human gate follows.
+> Higher values allow more opportunity for consensus but cost more tokens. Change or accept."
 
 **Question 2 — Max implementation attempts:**
 
@@ -352,13 +354,27 @@ Update state file after each dispatch.
 
 Once consensus reached (or max cycles, or single reviewer done):
 
-Present directives to user via `question` tool:
+Output directives directly to the user as formatted text (NOT via question tool —
+question renders plaintext, not markdown):
 
-> "## Architecture Directives — Layer {N}
->
-> {formatted list of directives}
->
-> **Approve** to proceed with implementation. **Amend** to modify directives. **Abort** to stop."
+```
+## Architecture Directives — Layer {N}
+
+**D1: {title}**
+{directive} — {rationale}
+
+**D2: {title}**
+{directive} — {rationale}
+
+(... repeat for each directive)
+```
+
+Each directive MUST include the `directive` and `rationale` fields from the JSON output.
+Do NOT summarize into a single sentence. Do NOT omit rationale.
+
+Then present the approval gate via `question` tool:
+- question: "Approve, amend, or abort these Layer {N} directives?"
+- options: [{"label": "Approve", "description": "Proceed with parallel implementation"}, {"label": "Amend", "description": "Modify directives before proceeding"}, {"label": "Abort", "description": "Stop the workflow"}]
 
 STOP and wait for user response.
 
@@ -681,20 +697,24 @@ Compile layer summary:
 - Human issues flagged
 - Commits on consolidated branch
 
-Present via `question` tool:
+Output the layer summary directly to the user as formatted text (NOT via question tool):
 
-> "## Layer {N} Summary
->
-> **Features**: X built, Y approved
-> **Tests**: Z passing
-> **Human issues**: W flagged
-> **Commits**: C on construct-L{N}
->
-> {detailed feature list with test results}
->
-> {human issues list}
->
-> **Approve** to merge to main. **Amend** to rework. **Abort** to stop."
+```
+## Layer {N} Summary
+
+**Features**: X built, Y approved
+**Tests**: Z passing
+**Human issues**: W flagged
+**Commits**: C on construct-L{N}
+
+{detailed feature list with test results}
+
+{human issues list}
+```
+
+Then present the approval gate via `question` tool:
+- question: "Approve, amend, or abort Layer {N}?"
+- options: [{"label": "Approve", "description": "Merge to main and proceed"}, {"label": "Amend", "description": "Rework before merging"}, {"label": "Abort", "description": "Stop the workflow"}]
 
 STOP and wait for user response.
 
